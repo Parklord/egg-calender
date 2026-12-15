@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Egg Calendar icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b7a53"/>
+      <stop offset="100%" stop-color="#0f4c36"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="86" y="106" width="340" height="316" rx="44" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.28" stroke-width="8"/>
+  <rect x="86" y="106" width="340" height="72" rx="28" fill="#ffffff" fill-opacity="0.22"/>
+  <circle cx="164" cy="106" r="16" fill="#f7f4ec"/>
+  <circle cx="348" cy="106" r="16" fill="#f7f4ec"/>
+  <path d="M256 196c-46 0-84 62-84 114 0 47 37 82 84 82s84-35 84-82c0-52-38-114-84-114z" fill="#fffaf0"/>
+  <circle cx="256" cy="316" r="34" fill="#f5a623"/>
+</svg>

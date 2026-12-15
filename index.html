@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta name="theme-color" content="#166534">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="EggCal">
+  <title>Egg Calendar</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Egg Calendar</h1>
+          <p class="brand-sub">Offline · Stored on your phone only</p>
+        </div>
+      </div>
+      <button type="button" id="privacy-pill" class="privacy-pill" aria-label="Open privacy and backup settings">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>Local Only</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- Today & Tomorrow Hero Card -->
+      <section id="today-hero" class="hero-card" aria-live="polite">
+        <div class="hero-top">
+          <div>
+            <span id="today-date-label" class="hero-date">Today</span>
+            <h2 id="today-status-title" class="hero-title">Not set yet</h2>
+            <p id="today-status-reason" class="hero-reason">Tap Edit Today or set weekly rules</p>
+          </div>
+          <div id="today-status-icon" class="hero-badge" aria-hidden="true"></div>
+        </div>
+        <p id="today-note-preview" class="hero-note hidden"></p>
+        <div class="hero-actions">
+          <div id="tomorrow-chip" class="tomorrow-chip">Tomorrow: Unset</div>
+          <button type="button" id="edit-today-btn" class="btn btn-secondary">Edit Today</button>
+        </div>
+      </section>
+
+      <!-- Tab 1: Calendar -->
+      <section id="panel-calendar" class="tab-panel" role="tabpanel" aria-labelledby="tab-calendar">
+        <div class="calendar-toolbar">
+          <div class="month-nav">
+            <button type="button" id="prev-month-btn" class="icon-btn" aria-label="Previous month">&#8249;</button>
+            <button type="button" id="today-jump-btn" class="month-label-btn" aria-label="Jump to current month">
+              <span id="month-title">December 2026</span>
+            </button>
+            <button type="button" id="next-month-btn" class="icon-btn" aria-label="Next month">&#8250;</button>
+          </div>
+          <button type="button" id="quick-tap-toggle" class="mode-toggle" aria-pressed="false" title="When on, tapping a day cycles its egg status directly">
+            Quick Tap: Off
+          </button>
+        </div>
+
+        <div id="month-summary" class="summary-strip" aria-label="Month summary"></div>
+        <p id="calendar-toast" class="feedback-msg hidden" role="status"></p>
+
+        <div class="calendar-card">
+          <div id="weekday-header" class="weekday-header" aria-hidden="true"></div>
+          <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Monthly egg calendar"></div>
+        </div>
+
+        <div class="legend" aria-label="Calendar legend">
+          <span class="legend-item"><span class="legend-swatch swatch-allowed"></span>Can have eggs</span>
+          <span class="legend-item"><span class="legend-swatch swatch-blocked"></span>No eggs</span>
+          <span class="legend-item"><span class="legend-swatch swatch-unset"></span>Unset</span>
+          <span class="legend-item"><span class="legend-override-dot"></span>Custom override</span>
+          <span class="legend-item"><span class="legend-lock-tag" aria-hidden="true">🔒</span>Locked rule</span>
+        </div>
+      </section>
+
+      <!-- Tab 2: Weekly Rules -->
+      <section id="panel-rules" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-rules">
+        <div class="section-card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Weekly Egg Rules</h2>
+              <p class="section-desc">Monday, Thursday, and Friday are locked to No Eggs by default. Unlock a day if you ever want to edit or override it.</p>
+            </div>
+          </div>
+          <div id="weekly-rules-list" class="rules-list"></div>
+          <div class="section-footer stack-actions">
+            <button type="button" id="restore-defaults-btn" class="btn btn-secondary">Restore Mon / Thu / Fri No-Egg Lock</button>
+            <button type="button" id="clear-weekly-btn" class="btn btn-ghost">Set Unlocked Weekdays to Unset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Backup & Privacy -->
+      <section id="panel-settings" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-settings">
+        <div class="section-card">
+          <h2 class="section-title">Calendar Preferences</h2>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Week Starts On</div>
+              <div class="setting-sub">Choose Sunday or Monday as the first column</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Week start day">
+              <button type="button" id="week-start-sun" class="seg-btn" data-start="0">Sun</button>
+              <button type="button" id="week-start-mon" class="seg-btn" data-start="1">Mon</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">Backup &amp; Restore</h2>
+          <p class="section-desc">Your schedule is saved only on this device. Export a JSON file anytime to move or back up your calendar.</p>
+          <div class="stack-actions">
+            <button type="button" id="export-btn" class="btn btn-primary">Export Backup (.json)</button>
+            <label class="btn btn-secondary file-btn" for="import-file">Import Backup (.json)</label>
+            <input type="file" id="import-file" accept=".json,application/json" class="sr-only">
+            <button type="button" id="clear-all-btn" class="btn btn-danger">Erase All Local Data</button>
+          </div>
+          <p id="backup-feedback" class="feedback-msg hidden" role="status"></p>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">Security &amp; Mobile Install</h2>
+          <ul class="privacy-list">
+            <li><strong>Zero network activity:</strong> No servers, no accounts, no analytics, and strict Content Security Policy blocking external connections.</li>
+            <li><strong>100% local storage:</strong> Rules, overrides, and notes never leave your phone.</li>
+            <li><strong>Install on iPhone:</strong> Open in Safari, tap Share, then <em>Add to Home Screen</em>.</li>
+            <li><strong>Install on Android:</strong> Open in Chrome, tap menu (⋮), then <em>Install app</em> or <em>Add to Home screen</em> (or open the portable HTML file locally).</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="Main navigation">
+      <button type="button" id="tab-calendar" class="nav-btn active" role="tab" aria-selected="true" aria-controls="panel-calendar" data-tab="calendar">
+        <span class="nav-icon" aria-hidden="true">📅</span>
+        <span class="nav-label">Calendar</span>
+      </button>
+      <button type="button" id="tab-rules" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-rules" data-tab="rules">
+        <span class="nav-icon" aria-hidden="true">🔁</span>
+        <span class="nav-label">Weekly Rules</span>
+      </button>
+      <button type="button" id="tab-settings" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-settings" data-tab="settings">
+        <span class="nav-icon" aria-hidden="true">🔒</span>
+        <span class="nav-label">Privacy &amp; Data</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Day Editor Bottom Sheet -->
+  <div id="day-sheet-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div id="day-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-date-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="sheet-date-title" class="sheet-title">Tuesday, Dec 15, 2026</h2>
+          <p id="sheet-source-info" class="sheet-sub">Follows Tuesday weekly rule</p>
+        </div>
+        <button type="button" id="close-sheet-btn" class="icon-btn" aria-label="Close day editor">&times;</button>
+      </div>
+
+      <div id="sheet-lock-banner" class="lock-banner hidden">
+        Locked weekly rule — no overrides allowed on this weekday. Unlock it in Weekly Rules if needed.
+      </div>
+
+      <div class="sheet-choices" role="group" aria-label="Set egg status for this date">
+        <button type="button" class="choice-btn choice-allowed" data-choice="allowed">
+          <span class="choice-title">Can Have Eggs</span>
+          <span class="choice-sub">Mark this day as allowed</span>
+        </button>
+        <button type="button" class="choice-btn choice-blocked" data-choice="blocked">
+          <span class="choice-title">No Eggs</span>
+          <span class="choice-sub">Mark this day as not allowed</span>
+        </button>
+        <button type="button" class="choice-btn choice-unset" data-choice="unset">
+          <span class="choice-title">Unset</span>
+          <span class="choice-sub">Leave this date undecided</span>
+        </button>
+      </div>
+
+      <button type="button" id="reset-override-btn" class="btn btn-ghost full-width hidden">
+        Follow Weekly Rule
+      </button>
+
+      <div class="sheet-note-box">
+        <label for="day-note-input" class="note-label">Optional Note (local only)</label>
+        <div class="note-row">
+          <input type="text" id="day-note-input" class="note-input" maxlength="200" placeholder="e.g. Fasting day, travel, family dinner">
+          <button type="button" id="save-note-btn" class="btn btn-secondary">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./logic.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
